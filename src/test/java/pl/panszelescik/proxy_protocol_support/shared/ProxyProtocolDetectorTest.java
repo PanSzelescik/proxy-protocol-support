@@ -109,7 +109,7 @@ class ProxyProtocolDetectorTest {
         assertDoesNotThrow(channel::checkException);
 
         assertEquals(1, received.size());
-        ByteBuf data = (ByteBuf) received.getFirst();
+        ByteBuf data = (ByteBuf) received.get(0);
         byte[] bytes = new byte[data.readableBytes()];
         data.readBytes(bytes);
         data.release();
