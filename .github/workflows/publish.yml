@@ -32,18 +32,9 @@ jobs:
         uses: gradle/actions/wrapper-validation@v6
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-      - name: Build Fabric with Gradle
+      - name: Build all targets with Gradle
         run: ./gradlew build
-      - name: Build NeoForge 26.1.2 with Gradle
-        run: ./gradlew build
-        working-directory: neoforge/26.1.2
-      - name: Build NeoForge 1.21.1 with Gradle
-        run: ./gradlew build
-        working-directory: neoforge/1.21.1
-      - name: Build Forge 1.20.1 with Gradle
-        run: ./gradlew build
-        working-directory: forge/1.20.1
-      - name: Publish Fabric to CurseForge and Modrinth
+      - name: Publish Fabric 26.x to CurseForge and Modrinth
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: mfONdVnp
@@ -55,25 +46,26 @@ jobs:
           curseforge-token: ${{ secrets.CURSEFORGE_API_KEY }}
 
           files: |
-            build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
-            build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
+            fabric/26.x/build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
+            fabric/26.x/build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
 
           name: ""
           version-type: release
 
           loaders: |
             fabric
+            quilt
           modrinth-game-versions: |
-            >=26.3
+            >=26.1
           curseforge-game-versions: |
-            >=26.3
+            >=26.1
           java: |
             >=25
 
           retry-attempts: 2
           retry-delay: 10000
           fail-mode: fail
-      - name: Publish NeoForge 26.1.2 to CurseForge and Modrinth
+      - name: Publish Fabric 1.14-1.21.11 to CurseForge and Modrinth
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: mfONdVnp
@@ -85,57 +77,39 @@ jobs:
           curseforge-token: ${{ secrets.CURSEFORGE_API_KEY }}
 
           files: |
-            neoforge/26.1.2/build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
-            neoforge/26.1.2/build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
+            fabric/1.14-1.21.11/build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
+            fabric/1.14-1.21.11/build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
 
           name: ""
           version-type: release
 
           loaders: |
-            neoforge
-          environment: server
+            fabric
+            quilt
           modrinth-game-versions: |
-            26.1.2
+            >=1.14 <=1.21.11
           curseforge-game-versions: |
-            26.1.2
-          java: |
-            >=25
-
-          retry-attempts: 2
-          retry-delay: 10000
-          fail-mode: fail
-      - name: Publish NeoForge 1.21.1 to CurseForge and Modrinth
-        uses: Kir-Antipov/mc-publish@v3.3
-        with:
-          modrinth-id: mfONdVnp
-          modrinth-featured: true
-          modrinth-unfeature-mode: intersection
-          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
-
-          curseforge-id: 623925
-          curseforge-token: ${{ secrets.CURSEFORGE_API_KEY }}
-
-          files: |
-            neoforge/1.21.1/build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
-            neoforge/1.21.1/build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
-
-          name: ""
-          version-type: release
-
-          loaders: |
-            neoforge
-          environment: server
-          modrinth-game-versions: |
-            1.21.1
-          curseforge-game-versions: |
-            1.21.1
+            >=1.14 <=1.21.11
           java: |
             21
+            20
+            19
+            18
+            17
+            16
+            15
+            14
+            13
+            12
+            11
+            10
+            9
+            8
 
           retry-attempts: 2
           retry-delay: 10000
           fail-mode: fail
-      - name: Publish Forge 1.20.1 to CurseForge and Modrinth
+      - name: Publish NeoForge to CurseForge and Modrinth
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: mfONdVnp
@@ -147,8 +121,39 @@ jobs:
           curseforge-token: ${{ secrets.CURSEFORGE_API_KEY }}
 
           files: |
-            forge/1.20.1/build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
-            forge/1.20.1/build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
+            neoforge/build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
+            neoforge/build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
+
+          name: ""
+          version-type: release
+
+          loaders: |
+            neoforge
+          environment: server
+          modrinth-game-versions: |
+            >=1.20.2 <=26.4.1
+          curseforge-game-versions: |
+            >=1.20.2 <=26.4.1
+          java: |
+            >=17
+
+          retry-attempts: 2
+          retry-delay: 10000
+          fail-mode: fail
+      - name: Publish Forge 1.17.1-1.20.1 to CurseForge and Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: mfONdVnp
+          modrinth-featured: true
+          modrinth-unfeature-mode: intersection
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
+          curseforge-id: 623925
+          curseforge-token: ${{ secrets.CURSEFORGE_API_KEY }}
+
+          files: |
+            forge/1.17.1-1.20.1/build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
+            forge/1.17.1-1.20.1/build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
 
           name: ""
           version-type: release
@@ -158,11 +163,12 @@ jobs:
             neoforge
           environment: server
           modrinth-game-versions: |
-            1.20.1
+            >=1.17.1 <=1.20.1
           curseforge-game-versions: |
-            1.20.1
+            >=1.17.1 <=1.20.1
           java: |
             17
+            16
 
           retry-attempts: 2
           retry-delay: 10000

@@ -1,0 +1,66 @@
+// Build logic shared by every target. Expects the "java_version" property from the target's gradle.properties.
+// "java_version" is what the jar targets; "toolchain_version" optionally picks a newer JDK to build it with.
+
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+sourceSets {
+    main {
+        java.srcDir rootProject.file('common/src/main/java')
+        resources.srcDir rootProject.file('common/src/main/resources')
+    }
+    test {
+        java.srcDir rootProject.file('common/src/test/java')
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation libs.junit.jupiter
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+processResources {
+    def replaceProperties = [
+            version                : project.version,
+            java_version           : project.java_version,
+            minecraft_version_range: project.findProperty('minecraft_version_range') ?: '',
+            minecraft_dependency   : project.findProperty('minecraft_dependency') ?: ''
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml', '*.mixins.json']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // Tests stay at Java 17 or newer, because JUnit needs it
+    def release = project.java_version as int
+    it.options.release = it.name == 'compileTestJava' ? Math.max(release, 17) : release
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    // The JDK to build with, if it differs from the Java version the jar targets
+    toolchain.languageVersion = JavaLanguageVersion.of((project.findProperty('toolchain_version') ?: project.java_version) as int)
+    withSourcesJar()
+}
+
+jar {
+    inputs.property 'archivesName', project.base.archivesName
+
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${inputs.properties.archivesName}" }
+    }
+}

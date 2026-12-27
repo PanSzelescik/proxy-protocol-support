@@ -1,0 +1,37 @@
+# Read by NeoForge for Minecraft 1.20.2-1.20.4 only. Newer versions read neoforge.mods.toml and ignore this file.
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/PanSzelescik/proxy-protocol-support/issues"
+
+[[mods]]
+modId = "proxy_protocol_support"
+version = "${version}"
+displayName = "Proxy Protocol Support"
+displayURL = "https://www.curseforge.com/minecraft/mc-mods/proxy-protocol-support"
+authors = "jtnqr, PanSzelescik"
+displayTest = "IGNORE_ALL_VERSION"
+description = '''
+Proxy Protocol Support for NeoForge servers.
+'''
+
+# "mandatory" is for 1.20.2 and 1.20.3, "type" replaced it in 1.20.4.
+# 20.2.21-beta is the first NeoForge that reads [[mixins]] and passes the side to the mod's constructor.
+[[dependencies.proxy_protocol_support]]
+modId = "neoforge"
+mandatory = true
+type = "required"
+versionRange = "[20.2.21-beta,)"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.proxy_protocol_support]]
+modId = "minecraft"
+mandatory = true
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "SERVER"
+
+[[mixins]]
+config = "proxy_protocol_support.mixins.json"

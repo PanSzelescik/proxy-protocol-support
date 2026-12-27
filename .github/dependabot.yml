@@ -9,7 +9,11 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+  # Covers every target: they are all subprojects of the root build
   - package-ecosystem: gradle
     directory: "/"
     schedule:
       interval: "daily"
+    ignore:
+      # Pinned to what Minecraft 1.14-1.17.1 ships, only used by testOldNetty
+      - dependency-name: "io.netty:netty-all"

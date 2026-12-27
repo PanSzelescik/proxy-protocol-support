@@ -1,0 +1,90 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// One jar for Forge 1.17.1 to 1.20.1: Forge runs them all on SRG names,
+// which stay the same between versions for everything this mod touches
+plugins {
+    alias(libs.plugins.moddev.legacyforge)
+    alias(libs.plugins.shadow)
+}
+
+version = "${project.mod_version}-forge-1.17.1-1.20.1"
+
+apply from: rootProject.file('gradle/mod.gradle')
+
+legacyForge {
+    version = project.forge_version
+
+    addModdingDependenciesTo(sourceSets.test)
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+
+    mods {
+        proxy_protocol_support {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, "proxy_protocol_support.refmap.json"
+
+    config "proxy_protocol_support.mixins.json"
+}
+
+configurations {
+    shade {
+        transitive = false
+    }
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // Not transitive: the rest of Netty comes from Minecraft
+    compileOnly("io.netty:netty-codec-haproxy:${project.netty_haproxy_version}") { transitive = false }
+    testImplementation("io.netty:netty-codec-haproxy:${project.netty_haproxy_version}") { transitive = false }
+    shade "io.netty:netty-codec-haproxy:${project.netty_haproxy_version}"
+}
+
+processResources {
+    // Only Forge runs on obfuscated names, so only its mixin config needs a refmap
+    doLast {
+        def mixinConfig = new File(destinationDir, 'proxy_protocol_support.mixins.json')
+        def json = new JsonSlurper().parse(mixinConfig)
+        json.refmap = 'proxy_protocol_support.refmap.json'
+        mixinConfig.text = JsonOutput.prettyPrint(JsonOutput.toJson(json))
+    }
+}
+
+jar {
+    manifest {
+        attributes(['MixinConfigs': 'proxy_protocol_support.mixins.json'])
+    }
+}
+
+// Shaded and relocated instead of jar-in-jar, which not all Forge versions support (1.17.1, 1.18, 1.18.1 and 1.19 do not).
+// Relocating is required too: Minecraft 1.17 and 1.18 ship their own io.netty.handler.codec.haproxy (in 1.17.1
+// a version whose HAProxyMessage is not reference counted), and Java modules can not share a package.
+shadowJar {
+    configurations = [project.configurations.shade]
+    archiveClassifier = 'shadow'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+    relocate 'io.netty.handler.codec.haproxy', 'pl.panszelescik.proxy_protocol_support.shadow.haproxy'
+    // Adds what only the normal jar has: the refmap and the license
+    from(zipTree(jar.archiveFile))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/maven/**', 'META-INF/INDEX.LIST', 'META-INF/io.netty.versions.properties', 'META-INF/native-image/**'
+}
+
+// The published jar is the shaded one, remapped to SRG names
+reobfJar {
+    input = shadowJar.archiveFile
+}
