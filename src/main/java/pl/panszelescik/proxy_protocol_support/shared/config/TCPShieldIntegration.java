@@ -20,10 +20,10 @@ public class TCPShieldIntegration {
     public static HashSet<CIDRMatcher> getWhitelistedIPs() throws IOException, InterruptedException {
         final HashSet<CIDRMatcher> matchers = new HashSet<>();
 
-        try (HttpClient client = HttpClient.newHttpClient()) {
-            readFromUrl(matchers, client, IPV4);
-            readFromUrl(matchers, client, IPV4_CF);
-        }
+        // Not try-with-resources: HttpClient is only AutoCloseable since Java 21, and 1.20.1 builds target Java 17.
+        final HttpClient client = HttpClient.newHttpClient();
+        readFromUrl(matchers, client, IPV4);
+        readFromUrl(matchers, client, IPV4_CF);
 
         return matchers;
     }

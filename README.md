@@ -1,13 +1,16 @@
 # Proxy Protocol Support
 
 
-Proxy Protocol Support is a [Fabric](https://fabricmc.net/) and [Quilt](https://quiltmc.org/) mod which adds support for [Proxy Protocol (HAProxy)](https://www.haproxy.com/blog/haproxy/proxy-protocol/ "Proxy Protocol (HAProxy)") for your Minecraft server. It allows to accept both proxied and direct connections simultaneously.
+Proxy Protocol Support is a [Fabric](https://fabricmc.net/), [Quilt](https://quiltmc.org/), [NeoForge](https://neoforged.net/) and [Forge](https://minecraftforge.net/) mod which adds support for [Proxy Protocol (HAProxy)](https://www.haproxy.com/blog/haproxy/proxy-protocol/ "Proxy Protocol (HAProxy)") for your Minecraft server. It allows to accept both proxied and direct connections simultaneously.
 
 For example you can use [TCPShield](https://tcpshield.com/ "TCPShield") or other software ([Nginx](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html#proxy_protocol "Nginx"), [FRP](https://gofrp.org/)) to forward traffic, and hide your server's IP address. Without Proxy Protocol, your console will only show the proxy's IP address. By reading the Proxy Protocol packet, this mod makes showing the player's real IP address possible.
 
 **This is a Server-Side only mod; it does nothing when installed on a client.**
 
-Supports Minecraft versions 1.14-1.21.10 and probably later (untested).
+Supported Minecraft versions:
+-   **Fabric and Quilt**: 1.14-1.21.10 and probably later (untested)
+-   **NeoForge**: 26.1.2, 1.21.1 and 1.20.1 (use the Forge 1.20.1 file)
+-   **Forge**: 1.20.1
 
 ---
 
