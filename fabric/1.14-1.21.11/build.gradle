@@ -1,0 +1,42 @@
+// One jar for all obfuscated Minecraft versions: it is remapped to Fabric's intermediary names,
+// which stay the same between versions for everything this mod touches
+apply plugin: 'net.fabricmc.fabric-loom-remap'
+
+version = "${project.mod_version}-fabric-1.14-1.21.11"
+
+apply from: rootProject.file('fabric/fabric.gradle')
+
+dependencies {
+    // To change the versions see the gradle.properties file
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+}
+
+// Minecraft 1.14-1.17.1 ships netty-all 4.1.25, whose HAProxy classes win over the bundled netty-codec-haproxy.
+// Runs the shared tests again with that Netty in place of the one of the Minecraft version we compile against.
+configurations {
+    oldNetty
+}
+
+dependencies {
+    oldNetty 'io.netty:netty-all:4.1.25.Final'
+}
+
+def testOldNetty = tasks.register('testOldNetty', Test) {
+    description = 'Runs the tests with the Netty of Minecraft 1.14-1.17.1.'
+    group = 'verification'
+    useJUnitPlatform()
+
+    testClassesDirs = sourceSets.test.output.classesDirs
+    // Same order as on a server: the Netty of the game first, then the bundled HAProxy codec
+    classpath = configurations.oldNetty + sourceSets.test.runtimeClasspath.filter {
+        !it.name.startsWith('netty-') || it.name.startsWith('netty-codec-haproxy-')
+    }
+    // Lets the tests check that they really run with the old classes
+    systemProperty 'proxy_protocol_support.oldNetty', 'true'
+}
+
+check {
+    dependsOn testOldNetty
+}

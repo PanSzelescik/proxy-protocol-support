@@ -1,0 +1,12 @@
+// Minecraft 26.1 and newer, which ships unobfuscated
+apply plugin: 'net.fabricmc.fabric-loom'
+
+version = "${project.mod_version}-fabric"
+
+apply from: rootProject.file('fabric/fabric.gradle')
+
+dependencies {
+    // To change the versions see the gradle.properties file
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+}

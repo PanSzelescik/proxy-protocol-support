@@ -32,34 +32,25 @@ jobs:
         uses: gradle/actions/wrapper-validation@v6
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-      - name: Build Fabric with Gradle
+      - name: Build all targets with Gradle
         run: ./gradlew build
-      - name: Build NeoForge 26.1.2 with Gradle
-        run: ./gradlew build
-        working-directory: neoforge/26.1.2
-      - name: Build NeoForge 1.21.1 with Gradle
-        run: ./gradlew build
-        working-directory: neoforge/1.21.1
-      - name: Build Forge 1.20.1 with Gradle
-        run: ./gradlew build
-        working-directory: forge/1.20.1
-      - name: Publish Fabric
+      - name: Publish Fabric 26.x
         uses: actions/upload-artifact@v7
         with:
-          name: Fabric
-          path: build/libs/
-      - name: Publish NeoForge 26.1.2
+          name: Fabric 26.x
+          path: fabric/26.x/build/libs/
+      - name: Publish Fabric 1.14-1.21.11
         uses: actions/upload-artifact@v7
         with:
-          name: NeoForge 26.1.2
-          path: neoforge/26.1.2/build/libs/
-      - name: Publish NeoForge 1.21.1
+          name: Fabric 1.14-1.21.11
+          path: fabric/1.14-1.21.11/build/libs/
+      - name: Publish NeoForge
         uses: actions/upload-artifact@v7
         with:
-          name: NeoForge 1.21.1
-          path: neoforge/1.21.1/build/libs/
-      - name: Publish Forge 1.20.1
+          name: NeoForge
+          path: neoforge/build/libs/
+      - name: Publish Forge 1.17.1-1.20.1
         uses: actions/upload-artifact@v7
         with:
-          name: Forge 1.20.1
-          path: forge/1.20.1/build/libs/
+          name: Forge 1.17.1-1.20.1
+          path: forge/1.17.1-1.20.1/build/libs/

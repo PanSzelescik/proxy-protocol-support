@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[37,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/PanSzelescik/proxy-protocol-support/issues"
+
+[[mods]]
+modId = "proxy_protocol_support"
+version = "${version}"
+displayName = "Proxy Protocol Support"
+displayURL = "https://www.curseforge.com/minecraft/mc-mods/proxy-protocol-support"
+authors = "jtnqr, PanSzelescik"
+description = '''
+Proxy Protocol Support for Forge servers.
+'''
+
+[[dependencies.proxy_protocol_support]]
+modId = "forge"
+mandatory = true
+# Older 1.17.1 and 1.18 builds have no Mixin: the mod would load, but do nothing
+versionRange = "[37.0.59,38),[38.0.6,)"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.proxy_protocol_support]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "SERVER"

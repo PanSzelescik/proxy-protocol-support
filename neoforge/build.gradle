@@ -1,0 +1,40 @@
+// One jar for all NeoForge versions: they run on the official names, which are the same in every version
+// for everything this mod touches
+plugins {
+    alias(libs.plugins.moddev)
+}
+
+version = "${project.mod_version}-neoforge"
+
+apply from: rootProject.file('gradle/mod.gradle')
+
+neoForge {
+    version = project.neoforge_version
+
+    addModdingDependenciesTo(sourceSets.test)
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+
+    mods {
+        proxy_protocol_support {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    implementation "io.netty:netty-codec-haproxy:${project.netty_haproxy_version}"
+    additionalRuntimeClasspath("io.netty:netty-codec-haproxy:${project.netty_haproxy_version}") {
+        transitive = false
+    }
+    jarJar("io.netty:netty-codec-haproxy:${project.netty_haproxy_version}") {
+        transitive = false
+    }
+}
