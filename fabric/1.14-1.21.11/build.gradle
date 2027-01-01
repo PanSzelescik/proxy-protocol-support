@@ -11,6 +11,9 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    implementation "io.netty:netty-codec-haproxy:${project.netty_haproxy_version}"
+    include "io.netty:netty-codec-haproxy:${project.netty_haproxy_version}"
 }
 
 // Minecraft 1.14-1.17.1 ships netty-all 4.1.25, whose HAProxy classes win over the bundled netty-codec-haproxy.

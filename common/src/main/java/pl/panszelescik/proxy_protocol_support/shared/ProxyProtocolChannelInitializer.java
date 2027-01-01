@@ -1,10 +1,10 @@
 package pl.panszelescik.proxy_protocol_support.shared;
 
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelInitializer;
 import io.netty.handler.codec.haproxy.HAProxyMessageDecoder;
 import pl.panszelescik.proxy_protocol_support.shared.config.CIDRMatcher;
-import pl.panszelescik.proxy_protocol_support.shared.mixin.ChannelInitializerInvoker;
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -19,16 +19,18 @@ import java.util.Collection;
  */
 public class ProxyProtocolChannelInitializer extends ChannelInitializer<Channel> {
 
-    private final ChannelInitializerInvoker channelInitializer;
+    private final ChannelHandler originalHandler;
 
-    public ProxyProtocolChannelInitializer(ChannelInitializerInvoker invoker) {
-        this.channelInitializer = invoker;
+    public ProxyProtocolChannelInitializer(ChannelHandler originalHandler) {
+        this.originalHandler = originalHandler;
     }
 
     @Override
     protected void initChannel(Channel channel) throws Exception {
         // First, run the original Minecraft channel initialization to add default handlers.
-        this.channelInitializer.invokeInitChannel(channel);
+        // The channel is already registered, so Netty runs the added initializer immediately.
+        // Its initChannel is not called through a mixin, because Netty classes are not transformed on Forge and NeoForge.
+        channel.pipeline().addLast(this.originalHandler);
 
         if (!ProxyProtocolSupport.enableProxyProtocol) {
             return; // Mod is disabled, do nothing further.

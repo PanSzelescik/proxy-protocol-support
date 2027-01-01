@@ -20,7 +20,6 @@ public class ProxyProtocolImplementation {
     // TODO: Mixin into anonymous class?
     @Redirect(method = "startTcpServerListener", at = @At(value = "INVOKE", target = "Lio/netty/bootstrap/ServerBootstrap;childHandler(Lio/netty/channel/ChannelHandler;)Lio/netty/bootstrap/ServerBootstrap;", remap = false))
     private ServerBootstrap addProxyProtocolSupport(ServerBootstrap bootstrap, ChannelHandler childHandler) {
-        // Not cast to ChannelInitializerInvoker, because Netty classes are not transformed on Forge and NeoForge
-        return bootstrap.childHandler(new ProxyProtocolChannelInitializer(channel -> channel.pipeline().addLast(childHandler)));
+        return bootstrap.childHandler(new ProxyProtocolChannelInitializer(childHandler));
     }
 }
