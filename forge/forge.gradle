@@ -1,0 +1,40 @@
+// Shared by all Forge targets. Each target is a subproject that applies the plugin that provides Minecraft
+// and the Shadow plugin, then this script, and has its own src/ for anything that only applies to that version.
+apply from: rootProject.file('gradle/mod.gradle')
+
+sourceSets {
+    main {
+        resources.srcDir rootProject.file('forge/src/main/resources')
+    }
+}
+
+configurations {
+    shade {
+        transitive = false
+    }
+}
+
+dependencies {
+    // Not transitive: the rest of Netty comes from Minecraft
+    compileOnly("io.netty:netty-codec-haproxy:${project.netty_haproxy_version}") { transitive = false }
+    testImplementation("io.netty:netty-codec-haproxy:${project.netty_haproxy_version}") { transitive = false }
+    shade "io.netty:netty-codec-haproxy:${project.netty_haproxy_version}"
+}
+
+jar {
+    manifest {
+        attributes(['MixinConfigs': 'proxy_protocol_support.mixins.json'])
+    }
+}
+
+// Shaded and relocated instead of jar-in-jar, which not all Forge versions support (1.17.1, 1.18, 1.18.1 and 1.19 do not).
+// Relocating is required too: Minecraft 1.17 and 1.18 ship their own io.netty.handler.codec.haproxy (in 1.17.1
+// a version whose HAProxyMessage is not reference counted), and Java modules can not share a package.
+shadowJar {
+    configurations = [project.configurations.shade]
+    relocate 'io.netty.handler.codec.haproxy', 'pl.panszelescik.proxy_protocol_support.shadow.haproxy'
+    // Adds what only the normal jar has: the license and, on obfuscated versions, the refmap
+    from(zipTree(jar.archiveFile))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/maven/**', 'META-INF/INDEX.LIST', 'META-INF/io.netty.versions.properties', 'META-INF/native-image/**'
+}
