@@ -18,8 +18,3 @@ loom {
         }
     }
 }
-
-dependencies {
-    implementation "io.netty:netty-codec-haproxy:${project.netty_haproxy_version}"
-    include "io.netty:netty-codec-haproxy:${project.netty_haproxy_version}"
-}

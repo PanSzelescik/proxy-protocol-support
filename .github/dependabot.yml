@@ -9,7 +9,8 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
-  # Covers every target: they are all subprojects of the root build
+  # Covers every target: they are all subprojects of the root build.
+  # Versions in gradle.properties are not updated: keep pinned versions there, and the rest in gradle/libs.versions.toml
   - package-ecosystem: gradle
     directory: "/"
     schedule:
