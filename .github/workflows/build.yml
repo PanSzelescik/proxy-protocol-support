@@ -49,8 +49,13 @@ jobs:
         with:
           name: NeoForge
           path: neoforge/build/libs/
-      - name: Publish Forge 1.17.1-1.20.1
+      - name: Publish Forge 1.20.6-26.x
         uses: actions/upload-artifact@v7
         with:
-          name: Forge 1.17.1-1.20.1
-          path: forge/1.17.1-1.20.1/build/libs/
+          name: Forge 1.20.6-26.x
+          path: forge/1.20.6-26.x/build/libs/
+      - name: Publish Forge 1.17.1-1.20.4
+        uses: actions/upload-artifact@v7
+        with:
+          name: Forge 1.17.1-1.20.4
+          path: forge/1.17.1-1.20.4/build/libs/

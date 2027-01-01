@@ -1,0 +1,56 @@
+// One jar for Forge 1.20.6 and newer: Forge runs them on the official names,
+// which are the same in every version for everything this mod touches
+plugins {
+    id 'java'
+    alias(libs.plugins.forgegradle)
+    alias(libs.plugins.shadow)
+}
+
+version = "${project.mod_version}-forge"
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+}
+
+apply from: rootProject.file('forge/forge.gradle')
+
+minecraft {
+    mappings channel: 'official', version: project.minecraft_version
+
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+        }
+        register('client')
+        register('server') {
+            args '--nogui'
+        }
+    }
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${project.forge_version}")
+}
+
+// Forge 1.20.6 needs Java 21, but the jar targets Java 17 (see gradle.properties), so Gradle would reject it
+['compileClasspath', 'runtimeClasspath', 'testCompileClasspath', 'testRuntimeClasspath'].each { name ->
+    configurations.named(name) {
+        attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, project.toolchain_version as int)
+    }
+}
+
+// The published jar is the shaded one
+jar {
+    archiveClassifier = 'plain'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+shadowJar {
+    archiveClassifier = ''
+}
+
+assemble {
+    dependsOn shadowJar
+}

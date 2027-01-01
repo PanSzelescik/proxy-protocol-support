@@ -149,7 +149,7 @@ jobs:
           retry-attempts: 2
           retry-delay: 10000
           fail-mode: fail
-      - name: Publish Forge 1.17.1-1.20.1 to CurseForge and Modrinth
+      - name: Publish Forge 1.20.6-26.x to CurseForge and Modrinth
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: mfONdVnp
@@ -161,20 +161,56 @@ jobs:
           curseforge-token: ${{ secrets.CURSEFORGE_API_KEY }}
 
           files: |
-            forge/1.17.1-1.20.1/build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
-            forge/1.17.1-1.20.1/build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
+            forge/1.20.6-26.x/build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
+            forge/1.20.6-26.x/build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
 
           name: ""
           version-type: release
 
           loaders: |
             forge
-            neoforge
           environment: server
           modrinth-game-versions: |
-            >=1.17.1 <=1.20.1
+            >=1.20.6 <=26.4.1
           curseforge-game-versions: |
-            >=1.17.1 <=1.20.1
+            >=1.20.6 <=26.4.1
+          java: |
+            25
+            24
+            23
+            22
+            21
+
+          retry-attempts: 2
+          retry-delay: 10000
+          fail-mode: fail
+      - name: Publish Forge 1.17.1-1.20.4 to CurseForge and Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: mfONdVnp
+          modrinth-featured: true
+          modrinth-unfeature-mode: intersection
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
+          curseforge-id: 623925
+          curseforge-token: ${{ secrets.CURSEFORGE_API_KEY }}
+
+          files: |
+            forge/1.17.1-1.20.4/build/libs/!(*-@(dev|dev-shadow|sources|javadoc)).jar
+            forge/1.17.1-1.20.4/build/libs/*-@(dev|dev-shadow|sources|javadoc).jar
+
+          name: ""
+          version-type: release
+
+          # Also runs on NeoForge 1.20.1, but is not tagged with it: the tag would cover 1.20.2-1.20.4 too,
+          # where NeoForge needs the neoforge file
+          loaders: |
+            forge
+          environment: server
+          modrinth-game-versions: |
+            >=1.17.1 <=1.20.4
+          curseforge-game-versions: |
+            >=1.17.1 <=1.20.4
           java: |
             17
             16

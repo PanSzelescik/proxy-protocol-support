@@ -5,9 +5,10 @@ plugins {
     // Declared once here, so all NeoForge and Forge targets share the same plugin classes
     alias(libs.plugins.moddev) apply false
     alias(libs.plugins.moddev.legacyforge) apply false
+    alias(libs.plugins.forgegradle) apply false
 }
 
-def targets = [':fabric:1.14-1.21.11', ':fabric:26.x', ':neoforge', ':forge:1.17.1-1.20.1']
+def targets = [':fabric:1.14-1.21.11', ':fabric:26.x', ':neoforge', ':forge:1.17.1-1.20.4', ':forge:1.20.6-26.x']
 
 // Gathers the jars of all targets in build/libs
 def collectJars = tasks.register('collectJars', Sync) {

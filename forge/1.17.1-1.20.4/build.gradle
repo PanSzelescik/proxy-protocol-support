@@ -1,0 +1,64 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// One jar for Forge 1.17.1 to 1.20.4: Forge runs them all on SRG names,
+// which stay the same between versions for everything this mod touches
+plugins {
+    alias(libs.plugins.moddev.legacyforge)
+    alias(libs.plugins.shadow)
+}
+
+version = "${project.mod_version}-forge-1.17.1-1.20.4"
+
+apply from: rootProject.file('forge/forge.gradle')
+
+legacyForge {
+    version = project.forge_version
+
+    addModdingDependenciesTo(sourceSets.test)
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+
+    mods {
+        proxy_protocol_support {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, "proxy_protocol_support.refmap.json"
+
+    config "proxy_protocol_support.mixins.json"
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+processResources {
+    // Only Forge up to 1.20.4 runs on obfuscated names, so only its mixin config needs a refmap
+    doLast {
+        def mixinConfig = new File(destinationDir, 'proxy_protocol_support.mixins.json')
+        def json = new JsonSlurper().parse(mixinConfig)
+        json.refmap = 'proxy_protocol_support.refmap.json'
+        mixinConfig.text = JsonOutput.prettyPrint(JsonOutput.toJson(json))
+    }
+}
+
+shadowJar {
+    archiveClassifier = 'shadow'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+// The published jar is the shaded one, remapped to SRG names
+reobfJar {
+    input = shadowJar.archiveFile
+}

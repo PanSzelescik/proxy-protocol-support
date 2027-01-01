@@ -10,8 +10,8 @@ For example you can use [TCPShield](https://tcpshield.com/ "TCPShield") or other
 Supported Minecraft versions:
 -   **Fabric**: 1.14-1.21.11 (use the `fabric-1.14-1.21.11` file) and 26.1 or newer (use the `fabric` file)
 -   **Quilt**: 1.14.4-1.21.11 and 26.1 or newer (use the same files as Fabric)
--   **NeoForge**: 1.20.2-1.21.11 and 26.1-26.4.1 (one `neoforge` file for all of them), and 1.20.1 (use the `forge-1.17.1-1.20.1` file)
--   **Forge**: 1.17.1-1.20.1 (use the `forge-1.17.1-1.20.1` file; needs at least Forge 37.0.59 on 1.17.1 and 38.0.6 on 1.18)
+-   **NeoForge**: 1.20.2-1.21.11 and 26.1-26.4.1 (one `neoforge` file for all of them), and 1.20.1 (use the `forge-1.17.1-1.20.4` file)
+-   **Forge**: 1.17.1-1.20.4 (use the `forge-1.17.1-1.20.4` file; needs at least Forge 37.0.59 on 1.17.1 and 38.0.6 on 1.18), and 1.20.6-1.21.11 and 26.1-26.4.1 (use the `forge` file)
 
 ---
 
@@ -81,7 +81,8 @@ You only need a JDK to start Gradle (17 or newer); any other JDK a target needs 
 ./gradlew :fabric:26.x:build     # one target
 ./gradlew :fabric:1.14-1.21.11:build
 ./gradlew :neoforge:build
-./gradlew :forge:1.17.1-1.20.1:build
+./gradlew :forge:1.17.1-1.20.4:build
+./gradlew :forge:1.20.6-26.x:build
 ./gradlew -p fabric build        # all targets of one loader
 ```
 
@@ -95,13 +96,15 @@ You only need a JDK to start Gradle (17 or newer); any other JDK a target needs 
 | `fabric/` | Code and build shared by both Fabric targets (Fabric and Quilt) |
 | `fabric/1.14-1.21.11/`, `fabric/26.x/` | What is specific to one Fabric target |
 | `neoforge/` | NeoForge mod, one jar for all NeoForge versions. Compiled against the oldest Minecraft version the build plugin supports. |
-| `forge/1.17.1-1.20.1/` | Forge mod, one jar for Forge 1.17.1-1.20.1 and NeoForge 1.20.1 |
+| `forge/` | Build and resources shared by both Forge targets |
+| `forge/1.17.1-1.20.4/` | Forge mod for versions that run on obfuscated (SRG) names, one jar for Forge 1.17.1-1.20.4 and NeoForge 1.20.1 |
+| `forge/1.20.6-26.x/` | Forge mod for versions that run on the official names, one jar for Forge 1.20.6 and newer |
 | `gradle/mod.gradle` | Build logic shared by all targets |
 | `gradle.properties` | Mod version. Minecraft, loader and Java versions are in each target's own `gradle.properties`. |
 
 `common/` is not built on its own: it uses Minecraft classes, so each target compiles it against its own Minecraft version.
 
-To support a new NeoForge version, check that the existing jar runs on it, then raise `minecraft_version_range` in `neoforge/gradle.properties` if needed and update `publish.yml`.
+To support a new NeoForge or Forge version, check that the existing jar runs on it, then raise `minecraft_version_range` in `neoforge/gradle.properties` or `forge/1.20.6-26.x/gradle.properties` if needed and update `publish.yml`.
 
 ---
 
