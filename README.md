@@ -1,13 +1,17 @@
 # Proxy Protocol Support
 
 
-Proxy Protocol Support is a [Fabric](https://fabricmc.net/) and [Quilt](https://quiltmc.org/) mod which adds support for [Proxy Protocol (HAProxy)](https://www.haproxy.com/blog/haproxy/proxy-protocol/ "Proxy Protocol (HAProxy)") for your Minecraft server. It allows to accept both proxied and direct connections simultaneously.
+Proxy Protocol Support is a [Fabric](https://fabricmc.net/), [Quilt](https://quiltmc.org/), [NeoForge](https://neoforged.net/) and [Forge](https://minecraftforge.net/) mod which adds support for [Proxy Protocol (HAProxy)](https://www.haproxy.com/blog/haproxy/proxy-protocol/ "Proxy Protocol (HAProxy)") for your Minecraft server. It allows to accept both proxied and direct connections simultaneously.
 
 For example you can use [TCPShield](https://tcpshield.com/ "TCPShield") or other software ([Nginx](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html#proxy_protocol "Nginx"), [FRP](https://gofrp.org/)) to forward traffic, and hide your server's IP address. Without Proxy Protocol, your console will only show the proxy's IP address. By reading the Proxy Protocol packet, this mod makes showing the player's real IP address possible.
 
 **This is a Server-Side only mod; it does nothing when installed on a client.**
 
-Supports Minecraft versions 1.14-1.21.10 and probably later (untested).
+Supported Minecraft versions:
+-   **Fabric**: 1.14-1.21.11 (use the `fabric-1.14-1.21.11` file) and 26.1 or newer (use the `fabric` file)
+-   **Quilt**: 1.14.4-1.21.11 and 26.1 or newer (use the same files as Fabric)
+-   **NeoForge**: 1.20.2-1.21.11 and 26.1-26.4.1 (one `neoforge` file for all of them), and 1.20.1 (use the `forge-1.17.1-1.20.1` file)
+-   **Forge**: 1.17.1-1.20.1 (use the `forge-1.17.1-1.20.1` file; needs at least Forge 37.0.59 on 1.17.1 and 38.0.6 on 1.18)
 
 ---
 
@@ -65,5 +69,40 @@ You only want to allow connections through your proxies and nothing else (not ev
 proxyServerIPs = ["1.2.3.4", "5.6.7.8"] # Your proxy IPs
 directAccessIPs = [] # Leave empty
 ```
+
+---
+
+## Building from source
+
+You only need a JDK to start Gradle (17 or newer); any other JDK a target needs is downloaded automatically if it is not installed.
+
+```sh
+./gradlew build                  # build and test everything
+./gradlew :fabric:26.x:build     # one target
+./gradlew :fabric:1.14-1.21.11:build
+./gradlew :neoforge:build
+./gradlew :forge:1.17.1-1.20.1:build
+./gradlew -p fabric build        # all targets of one loader
+```
+
+`./gradlew build` gathers all jars in `build/libs/`. Each target also keeps its own in `<target>/build/libs/`, for example `neoforge/build/libs/`. To start a development server, use `./gradlew :<target>:runServer`.
+
+### Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `common/` | Code, mixins and tests shared by all loaders and versions. Must stay Java 8 compatible. |
+| `fabric/` | Code and build shared by both Fabric targets (Fabric and Quilt) |
+| `fabric/1.14-1.21.11/`, `fabric/26.x/` | What is specific to one Fabric target |
+| `neoforge/` | NeoForge mod, one jar for all NeoForge versions. Compiled against the oldest Minecraft version the build plugin supports. |
+| `forge/1.17.1-1.20.1/` | Forge mod, one jar for Forge 1.17.1-1.20.1 and NeoForge 1.20.1 |
+| `gradle/mod.gradle` | Build logic shared by all targets |
+| `gradle.properties` | Mod version. Minecraft, loader and Java versions are in each target's own `gradle.properties`. |
+
+`common/` is not built on its own: it uses Minecraft classes, so each target compiles it against its own Minecraft version.
+
+To support a new NeoForge version, check that the existing jar runs on it, then raise `minecraft_version_range` in `neoforge/gradle.properties` if needed and update `publish.yml`.
+
+---
 
 Looking for Minecraft server? Visit [BedrockHost.pl](https://bedrockhost.pl/)

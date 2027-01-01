@@ -1,71 +1,27 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'base'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+    // Declared once here, so all NeoForge and Forge targets share the same plugin classes
+    alias(libs.plugins.moddev) apply false
+    alias(libs.plugins.moddev.legacyforge) apply false
 }
 
-version = project.mod_version
-group = project.maven_group
+def targets = [':fabric:1.14-1.21.11', ':fabric:26.x', ':neoforge', ':forge:1.17.1-1.20.1']
 
-repositories {
-    // Add repositories to retrieve artifacts from in here.
-    // You should only use this when depending on other mods because
-    // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-    // See https://docs.gradle.org/current/userguide/declaring_repositories.html
-    // for more information about repositories.
-}
+// Gathers the jars of all targets in build/libs
+def collectJars = tasks.register('collectJars', Sync) {
+    into layout.buildDirectory.dir('libs')
 
-loom {
-    splitEnvironmentSourceSets()
-
-    mods {
-        "proxy_protocol_support" {
-            sourceSet sourceSets.main
+    targets.each { path ->
+        dependsOn "${path}:assemble"
+        from(project(path).layout.buildDirectory.dir('libs')) {
+            // Skip leftovers of other mod versions
+            include "*-${project.mod_version}-*.jar"
         }
     }
 }
 
-dependencies {
-    // To change the versions see the gradle.properties file
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-    implementation "io.netty:netty-codec-haproxy:4.2.19.Final"
-    include "io.netty:netty-codec-haproxy:4.2.19.Final"
-
-    testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-test {
-    useJUnitPlatform()
-}
-
-processResources {
-    inputs.property "version", project.version
-
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version
-    }
-}
-
-tasks.withType(JavaCompile).configureEach {
-    it.options.release = 25
-    it.options.encoding = "UTF-8"
-}
-
-java {
-    // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-    // if it is present.
-    // If you remove this line, sources will not be generated.
-    withSourcesJar()
-
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
-}
-
-jar {
-    inputs.property "archivesName", project.base.archivesName
-
-    from("LICENSE") {
-        rename { "${it}_${inputs.properties.archivesName}"}
-    }
+assemble {
+    dependsOn collectJars
 }

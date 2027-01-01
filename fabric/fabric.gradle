@@ -1,0 +1,25 @@
+// Shared by all Fabric targets. Each target is a subproject that applies the Loom plugin it needs,
+// then this script, and can add its own src/ for anything that only applies to that version.
+apply from: rootProject.file('gradle/mod.gradle')
+
+sourceSets {
+    main {
+        java.srcDir rootProject.file('fabric/src/main/java')
+        resources.srcDir rootProject.file('fabric/src/main/resources')
+    }
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        "proxy_protocol_support" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    implementation "io.netty:netty-codec-haproxy:${project.netty_haproxy_version}"
+    include "io.netty:netty-codec-haproxy:${project.netty_haproxy_version}"
+}
